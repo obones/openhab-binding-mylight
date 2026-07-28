@@ -26,7 +26,6 @@
 		<category>Battery</category>
 		<tags>
 			<tag>Measurement</tag>
-			<tag>Energy</tag>
 			<tag>StateOfCharge</tag>
 		</tags>
 		<state pattern="%.1f %%" readOnly="true"/>
@@ -76,7 +75,6 @@
 		<category>QualityOfService</category>
 		<tags>
 			<tag>Measurement</tag>
-			<tag>Energy</tag>
 		</tags>
 		<state pattern="%.1f %%" readOnly="true"/>
 	</channel-type>
@@ -88,7 +86,6 @@
 		<category>QualityOfService</category>
 		<tags>
 			<tag>Measurement</tag>
-			<tag>Energy</tag>
 		</tags>
 		<state pattern="%.1f %%" readOnly="true"/>
 	</channel-type>
