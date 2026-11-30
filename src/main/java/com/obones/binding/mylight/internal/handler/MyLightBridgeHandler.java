@@ -219,21 +219,26 @@ public class MyLightBridgeHandler extends BaseBridgeHandler {
     }
 
     private void updateThings() {
-        var connection = this.connection;
-        if (connection != null && ensureValidAuthToken()) {
-            updateState(CHANNEL_BRIDGE_LAST_UPDATED, new DateTimeType(ZonedDateTime.now()));
-            updateStatus(ThingStatus.ONLINE);
+        try {
+            var connection = this.connection;
+            if (connection != null && ensureValidAuthToken()) {
+                updateState(CHANNEL_BRIDGE_LAST_UPDATED, new DateTimeType(ZonedDateTime.now()));
+                updateStatus(ThingStatus.ONLINE);
 
-            states = connection.getStates(authToken);
-            rooms = connection.getRooms(authToken);
+                states = connection.getStates(authToken);
+                rooms = connection.getRooms(authToken);
 
-            List<Thing> children = getThing().getThings().stream().filter(Thing::isEnabled)
-                    .collect(Collectors.toList());
-            if (!children.isEmpty()) {
-                for (Thing thing : children) {
-                    updateThing((MyLightBaseThingHandler) thing.getHandler(), thing);
+                List<Thing> children = getThing().getThings().stream().filter(Thing::isEnabled)
+                        .collect(Collectors.toList());
+                if (!children.isEmpty()) {
+                    for (Thing thing : children) {
+                        updateThing((MyLightBaseThingHandler) thing.getHandler(), thing);
+                    }
                 }
             }
+        } catch (Throwable th) {
+            // we MUST catch any throwable or future executions of the scheduled task would be suppressed
+            logger.error("Exception while updating things", th);
         }
     }
 

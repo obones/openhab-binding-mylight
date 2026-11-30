@@ -114,42 +114,47 @@ public class MyLightDiscoveryService extends AbstractDiscoveryService {
     }
 
     private void scanForNewDevices() {
-        ThingUID bridgeUID = bridgeHandler.getThing().getUID();
-        logger.debug("Creating results with bridge {}.", bridgeUID.getAsString());
+        try {
+            ThingUID bridgeUID = bridgeHandler.getThing().getUID();
+            logger.debug("Creating results with bridge {}.", bridgeUID.getAsString());
 
-        var rooms = bridgeHandler.getRooms();
+            var rooms = bridgeHandler.getRooms();
 
-        if (rooms != null) {
-            for (var room : rooms) {
-                for (var device : room.devices) {
-                    String label = "MyLight - ".concat(device.name);
+            if (rooms != null) {
+                for (var room : rooms) {
+                    for (var device : room.devices) {
+                        String label = "MyLight - ".concat(device.name);
 
-                    @Nullable
-                    ThingTypeUID thingTypeUID = switch (device.type_id) {
-                        case "my_smart_battery":
-                            yield THING_TYPE_MYLIGHT_SMART_BATTERY;
-                        case "virtual":
-                            yield THING_TYPE_MYLIGHT_VIRTUAL_COUNTERS;
-                        case "asoka_red_plug":
-                        case "asoka_electric_counter":
-                        case "production_counter":
-                            yield THING_TYPE_MYLIGHT_POWER_COUNTER;
-                        case "water_heater":
-                            yield (device.has_actuator) ? THING_TYPE_MYLIGHT_WATER_HEATER : null;
-                        default:
-                            yield null;
-                    };
+                        @Nullable
+                        ThingTypeUID thingTypeUID = switch (device.type_id) {
+                            case "my_smart_battery":
+                                yield THING_TYPE_MYLIGHT_SMART_BATTERY;
+                            case "virtual":
+                                yield THING_TYPE_MYLIGHT_VIRTUAL_COUNTERS;
+                            case "asoka_red_plug":
+                            case "asoka_electric_counter":
+                            case "production_counter":
+                                yield THING_TYPE_MYLIGHT_POWER_COUNTER;
+                            case "water_heater":
+                                yield (device.has_actuator) ? THING_TYPE_MYLIGHT_WATER_HEATER : null;
+                            default:
+                                yield null;
+                        };
 
-                    if (thingTypeUID != null) {
-                        thingDiscovered(
-                                DiscoveryResultBuilder.create(new ThingUID(thingTypeUID, bridgeUID, device.device_id))
-                                        .withThingType(thingTypeUID) //
-                                        .withProperty(PROPERTY_THING_DEVICE_ID, device.device_id) //
-                                        .withRepresentationProperty(PROPERTY_THING_DEVICE_ID) //
-                                        .withLabel(label).withBridge(bridgeUID).build());
+                        if (thingTypeUID != null) {
+                            thingDiscovered(DiscoveryResultBuilder
+                                    .create(new ThingUID(thingTypeUID, bridgeUID, device.device_id))
+                                    .withThingType(thingTypeUID) //
+                                    .withProperty(PROPERTY_THING_DEVICE_ID, device.device_id) //
+                                    .withRepresentationProperty(PROPERTY_THING_DEVICE_ID) //
+                                    .withLabel(label).withBridge(bridgeUID).build());
+                        }
                     }
                 }
             }
+        } catch (Throwable th) {
+            // we MUST catch any throwable or future executions of the scheduled task would be suppressed
+            logger.error("Exception while updating things", th);
         }
     }
 }
