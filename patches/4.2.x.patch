@@ -23,3 +23,31 @@ index f7b59ac..6f2f5ac 100644
          super.deactivate();
      }
  
+diff U3 a/src/main/java/com/obones/binding/mylight/internal/connection/MyLightHttpConnection.java b/src/main/java/com/obones/binding/mylight/internal/connection/MyLightHttpConnection.java
+--- a/src/main/java/com/obones/binding/mylight/internal/connection/MyLightHttpConnection.java	Mon Nov 30 13:56:14 2026
++++ b/src/main/java/com/obones/binding/mylight/internal/connection/MyLightHttpConnection.java	Mon Nov 30 13:58:17 2026
+@@ -20,11 +20,13 @@
+ import java.util.concurrent.TimeUnit;
+ import java.util.concurrent.TimeoutException;
+ 
++import javax.ws.rs.core.UriBuilder;
++
+ import org.eclipse.jdt.annotation.NonNullByDefault;
+ import org.eclipse.jdt.annotation.Nullable;
+-import org.eclipse.jetty.client.ContentResponse;
+ import org.eclipse.jetty.client.HttpClient;
+-import org.eclipse.jetty.client.Request;
++import org.eclipse.jetty.client.api.ContentResponse;
++import org.eclipse.jetty.client.api.Request;
+ import org.eclipse.jetty.http.HttpMethod;
+ import org.eclipse.jetty.http.HttpStatus;
+ import org.openhab.core.library.types.OnOffType;
+@@ -35,8 +37,6 @@
+ import com.google.gson.Gson;
+ import com.google.gson.JsonObject;
+ import com.google.gson.JsonParser;
+-
+-import jakarta.ws.rs.core.UriBuilder;
+ 
+ /**
+  * The {@link MyLightHttpConnection} represents an HTTP connection to the MyLight API and provides answers
