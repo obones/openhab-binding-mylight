@@ -97,7 +97,8 @@ public abstract class MyLightBaseThingHandler extends BaseThingHandler {
 
         if (thisBridge == null) {
             logger.trace("initialize() updating ThingStatus to OFFLINE/CONFIGURATION_PENDING.");
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.CONFIGURATION_PENDING);
+            updateStatus(ThingStatus.OFFLINE);
+            updateStatus(ThingStatusDetail.CONFIGURATION_PENDING);
 
         } else if (thisBridge.getStatus() == ThingStatus.ONLINE) {
             logger.trace("initialize() checking for configuration validity.");
@@ -110,7 +111,8 @@ public abstract class MyLightBaseThingHandler extends BaseThingHandler {
             }
         } else {
             logger.trace("initialize() updating ThingStatus to OFFLINE/BRIDGE_OFFLINE.");
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.BRIDGE_OFFLINE);
+            updateStatus(ThingStatus.OFFLINE);
+            updateStatus(ThingStatusDetail.BRIDGE_OFFLINE);
         }
         logger.trace("initialize() done.");
     }
@@ -167,7 +169,8 @@ public abstract class MyLightBaseThingHandler extends BaseThingHandler {
     public void bridgeStatusChanged(ThingStatusInfo info) {
         switch (info.getStatus()) {
             case OFFLINE:
-                updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.BRIDGE_OFFLINE);
+                updateStatus(ThingStatus.OFFLINE);
+                updateStatus(ThingStatusDetail.BRIDGE_OFFLINE);
                 break;
 
             case ONLINE:
@@ -242,7 +245,8 @@ public abstract class MyLightBaseThingHandler extends BaseThingHandler {
                         updateDeviceProperties(device);
                     } catch (IllegalArgumentException e) {
                         logger.error(e.getMessage());
-                        updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.CONFIGURATION_ERROR, e.getMessage());
+                        updateStatus(ThingStatus.OFFLINE);
+                        updateStatus(ThingStatusDetail.CONFIGURATION_ERROR, e.getMessage());
                     }
                     return;
                 }
@@ -251,7 +255,8 @@ public abstract class MyLightBaseThingHandler extends BaseThingHandler {
 
         // if we reach this line, it's because we did not find the device in the rooms definition, no point in staying
         // online as the thing will not be able to do anything
-        updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.CONFIGURATION_ERROR,
+        updateStatus(ThingStatus.OFFLINE);
+        updateStatus(ThingStatusDetail.CONFIGURATION_ERROR,
                 String.format("Device %s was not found in MyLight rooms", config.deviceId));
     }
 
@@ -276,7 +281,8 @@ public abstract class MyLightBaseThingHandler extends BaseThingHandler {
         }
 
         if (!result) {
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.CONFIGURATION_ERROR,
+            updateStatus(ThingStatus.OFFLINE);
+            updateStatus(ThingStatusDetail.CONFIGURATION_ERROR,
                     String.format("Device %s was not found in MyLight states", config.deviceId));
         }
 
@@ -296,7 +302,8 @@ public abstract class MyLightBaseThingHandler extends BaseThingHandler {
                 try {
                     updateChannel(channelUID);
                 } catch (IllegalArgumentException e) {
-                    updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.COMMUNICATION_ERROR,
+                    updateStatus(ThingStatus.OFFLINE);
+                    updateStatus(ThingStatusDetail.COMMUNICATION_ERROR,
                             String.format("Channel %s : %s", channelUID.getAsString(), e.getMessage()));
                 }
             }

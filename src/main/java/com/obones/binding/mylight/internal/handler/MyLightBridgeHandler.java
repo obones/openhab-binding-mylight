@@ -210,7 +210,8 @@ public class MyLightBridgeHandler extends BaseBridgeHandler {
                 }
             }
 
-            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.COMMUNICATION_ERROR, loginResult.serverReply);
+            updateStatus(ThingStatus.OFFLINE);
+            updateStatus(ThingStatusDetail.COMMUNICATION_ERROR, loginResult.serverReply);
             return false;
         }
 

@@ -26,3 +26,163 @@ diff U3 a/src/main/java/com/obones/binding/mylight/internal/connection/MyLightHt
  
  /**
   * The {@link MyLightHttpConnection} represents an HTTP connection to the MyLight API and provides answers
+diff U3 a/src/main/java/com/obones/binding/mylight/internal/handler/MyLightBaseThingHandler.java b/src/main/java/com/obones/binding/mylight/internal/handler/MyLightBaseThingHandler.java
+--- a/src/main/java/com/obones/binding/mylight/internal/handler/MyLightBaseThingHandler.java	Mon Nov 30 14:06:40 2026
++++ b/src/main/java/com/obones/binding/mylight/internal/handler/MyLightBaseThingHandler.java	Mon Nov 30 14:37:13 2026
+@@ -97,8 +97,7 @@
+ 
+         if (thisBridge == null) {
+             logger.trace("initialize() updating ThingStatus to OFFLINE/CONFIGURATION_PENDING.");
+-            updateStatus(ThingStatus.OFFLINE);
+-            updateStatus(ThingStatusDetail.CONFIGURATION_PENDING);
++            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.CONFIGURATION_PENDING);
+ 
+         } else if (thisBridge.getStatus() == ThingStatus.ONLINE) {
+             logger.trace("initialize() checking for configuration validity.");
+@@ -111,8 +110,7 @@
+             }
+         } else {
+             logger.trace("initialize() updating ThingStatus to OFFLINE/BRIDGE_OFFLINE.");
+-            updateStatus(ThingStatus.OFFLINE);
+-            updateStatus(ThingStatusDetail.BRIDGE_OFFLINE);
++            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.BRIDGE_OFFLINE);
+         }
+         logger.trace("initialize() done.");
+     }
+@@ -169,8 +167,7 @@
+     public void bridgeStatusChanged(ThingStatusInfo info) {
+         switch (info.getStatus()) {
+             case OFFLINE:
+-                updateStatus(ThingStatus.OFFLINE);
+-                updateStatus(ThingStatusDetail.BRIDGE_OFFLINE);
++                updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.BRIDGE_OFFLINE);
+                 break;
+ 
+             case ONLINE:
+@@ -245,8 +242,7 @@
+                         updateDeviceProperties(device);
+                     } catch (IllegalArgumentException e) {
+                         logger.error(e.getMessage());
+-                        updateStatus(ThingStatus.OFFLINE);
+-                        updateStatus(ThingStatusDetail.CONFIGURATION_ERROR, e.getMessage());
++                        updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.CONFIGURATION_ERROR, e.getMessage());
+                     }
+                     return;
+                 }
+@@ -255,8 +251,7 @@
+ 
+         // if we reach this line, it's because we did not find the device in the rooms definition, no point in staying
+         // online as the thing will not be able to do anything
+-        updateStatus(ThingStatus.OFFLINE);
+-        updateStatus(ThingStatusDetail.CONFIGURATION_ERROR,
++        updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.CONFIGURATION_ERROR,
+                 String.format("Device %s was not found in MyLight rooms", config.deviceId));
+     }
+ 
+@@ -281,8 +276,7 @@
+         }
+ 
+         if (!result) {
+-            updateStatus(ThingStatus.OFFLINE);
+-            updateStatus(ThingStatusDetail.CONFIGURATION_ERROR,
++            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.CONFIGURATION_ERROR,
+                     String.format("Device %s was not found in MyLight states", config.deviceId));
+         }
+ 
+@@ -302,8 +296,7 @@
+                 try {
+                     updateChannel(channelUID);
+                 } catch (IllegalArgumentException e) {
+-                    updateStatus(ThingStatus.OFFLINE);
+-                    updateStatus(ThingStatusDetail.COMMUNICATION_ERROR,
++                    updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.COMMUNICATION_ERROR,
+                             String.format("Channel %s : %s", channelUID.getAsString(), e.getMessage()));
+                 }
+             }
+diff U3 a/src/main/java/com/obones/binding/mylight/internal/handler/MyLightBridgeHandler.java b/src/main/java/com/obones/binding/mylight/internal/handler/MyLightBridgeHandler.java
+--- a/src/main/java/com/obones/binding/mylight/internal/handler/MyLightBridgeHandler.java	Mon Nov 30 14:08:26 2026
++++ b/src/main/java/com/obones/binding/mylight/internal/handler/MyLightBridgeHandler.java	Mon Nov 30 14:37:36 2026
+@@ -210,8 +210,7 @@
+                 }
+             }
+ 
+-            updateStatus(ThingStatus.OFFLINE);
+-            updateStatus(ThingStatusDetail.COMMUNICATION_ERROR, loginResult.serverReply);
++            updateStatus(ThingStatus.OFFLINE, ThingStatusDetail.COMMUNICATION_ERROR, loginResult.serverReply);
+             return false;
+         }
+ 
+diff U3 a/src/main/resources/OH-INF/thing/channels.xml b/src/main/resources/OH-INF/thing/channels.xml
+--- a/src/main/resources/OH-INF/thing/channels.xml	Mon Nov 30 14:04:16 2026
++++ b/src/main/resources/OH-INF/thing/channels.xml	Mon Nov 30 14:37:49 2026
+@@ -14,7 +14,7 @@
+ 		<description>@text/channel.mylight.mylight.last-updated.description</description>
+ 		<category>Timestamp</category>
+ 		<tags>
+-			<property>Timestamp</property>
++			<tag>Timestamp</tag>
+ 		</tags>
+ 	</channel-type>
+ 
+@@ -25,8 +25,8 @@
+ 		<description>@text/channel-type.mylight.smart-battery.charge-level.description</description>
+ 		<category>Battery</category>
+ 		<tags>
+-			<point>Measurement</point>
+-			<property>StateOfCharge</property>
++			<tag>Measurement</tag>
++			<tag>StateOfCharge</tag>
+ 		</tags>
+ 		<state pattern="%.1f %%" readOnly="true"/>
+ 	</channel-type>
+@@ -37,8 +37,8 @@
+ 		<description>@text/channel-type.mylight.smart-battery.charge-energy.description</description>
+ 		<category>Energy</category>
+ 		<tags>
+-			<point>Measurement</point>
+-			<property>Energy</property>
++			<tag>Measurement</tag>
++			<tag>Energy</tag>
+ 		</tags>
+ 		<state pattern="%.1f %unit%" readOnly="true"/>
+ 	</channel-type>
+@@ -49,8 +49,8 @@
+ 		<description>@text/channel-type.mylight.smart-battery.instantaneous-charge-energy.description</description>
+ 		<category>Energy</category>
+ 		<tags>
+-			<point>Measurement</point>
+-			<property>Energy</property>
++			<tag>Measurement</tag>
++			<tag>Energy</tag>
+ 		</tags>
+ 		<state pattern="%.4f %unit%" readOnly="true"/>
+ 	</channel-type>
+@@ -62,8 +62,8 @@
+ 		<description>@text/channel-type.mylight.virtual-counters.electric-energy.description</description>
+ 		<category>Energy</category>
+ 		<tags>
+-			<point>Measurement</point>
+-			<property>Energy</property>
++			<tag>Measurement</tag>
++			<tag>Energy</tag>
+ 		</tags>
+ 		<state pattern="%.4f %unit%" readOnly="true"/>
+ 	</channel-type>
+@@ -74,7 +74,7 @@
+ 		<description>@text/channel-type.mylight.virtual-counters.autonomy-rate.description</description>
+ 		<category>QualityOfService</category>
+ 		<tags>
+-			<point>Measurement</point>
++			<tag>Measurement</tag>
+ 		</tags>
+ 		<state pattern="%.1f %%" readOnly="true"/>
+ 	</channel-type>
+@@ -85,7 +85,7 @@
+ 		<description>@text/channel-type.mylight.virtual-counters.self-consumption.description</description>
+ 		<category>QualityOfService</category>
+ 		<tags>
+-			<point>Measurement</point>
++			<tag>Measurement</tag>
+ 		</tags>
+ 		<state pattern="%.1f %%" readOnly="true"/>
+ 	</channel-type>
