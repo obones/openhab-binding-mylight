@@ -12,7 +12,7 @@
 
   <artifactId>com.obones.binding.mylight</artifactId>
 
-  <version>0.0.1</version>
+  <version>0.0.2</version>
 
   <name>openHAB Add-ons :: Bundles :: MyLight Binding</name>
 
